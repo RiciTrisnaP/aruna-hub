@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aruna Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a project "file folder" — sites, papers, CAD per version, then the timeline. Brand tokens from aruna-web. */
+:root {
+  --bg: #eef0fb; --surface: #ffffff; --ink: #1c2a6e; --text: #3b4265; --mist: #6b7194;
+  --rose: #e0458a; --rose-soft: #fbe3ee; --line: rgb(28 42 110 / 0.12); --good: #24855f;
+  --navy: #1c2a6e; --on-navy: #eef0fb;
+  --display: "Lora", Georgia, serif; --sans: "Plus Jakarta Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1230; --surface: #171e46; --ink: #eef0ff; --text: #c2c7e6; --mist: #8e95c0;
+  --rose: #f26ba6; --rose-soft: rgb(242 107 166 / 0.14); --line: rgb(214 220 255 / 0.13); --good: #4fd39a;
+  --navy: #232c63; --on-navy: #eef0ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1230; --surface: #171e46; --ink: #eef0ff; --text: #c2c7e6; --mist: #8e95c0;
+  --rose: #f26ba6; --rose-soft: rgb(242 107 166 / 0.14); --line: rgb(214 220 255 / 0.13); --good: #4fd39a;
+  --navy: #232c63; --on-navy: #eef0ff; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); color: var(--ink); text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.05; font-weight: 700 }
+h1 em { color: var(--rose); font-style: italic; font-weight: 500 }
+h2 { font-size: 26px; font-weight: 600 }
+h3 { font-size: 18px; font-weight: 600 }
+p { margin: 0 }
+a { color: inherit }
+.eyebrow { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose) }
+.mono { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums }
+.quiet { color: var(--mist) }
+
+header { display: grid; gap: 14px; max-width: 720px }
+header .lede { font-size: 17px; max-width: 62ch }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--ink) }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good) }
+.chip.rose { background: var(--rose-soft); border-color: transparent; color: var(--rose) }
+
+section { display: grid; gap: 20px }
+.sec-head { display: grid; gap: 6px }
+.sec-head p { max-width: 64ch }
+
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; font-weight: 600 }
+nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--line); padding-bottom: 2px }
+nav.toc a:hover { border-color: var(--rose); color: var(--rose) }
+
+/* websites */
+.sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px }
+.site { display: grid; gap: 10px; padding: 22px; border-radius: 20px; background: var(--navy); color: var(--on-navy); text-decoration: none;
+  transition: transform .15s ease }
+.site:hover { transform: translateY(-2px) }
+.site h3 { color: var(--on-navy); font-size: 22px }
+.site .url { font-family: var(--mono); font-size: 12.5px; color: #f7b6d2; word-break: break-all }
+.site p { font-size: 14px; opacity: .85 }
+.site .go { font-weight: 700; font-size: 13px; color: #f7b6d2 }
+
+/* documents */
+.docs { display: grid; border-top: 1px solid var(--line) }
+.doc { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line) }
+.pdf-ic { width: 44px; height: 54px; border-radius: 6px 14px 6px 6px; background: var(--rose-soft); color: var(--rose);
+  display: grid; place-items: end center; padding-bottom: 8px; font: 700 10px/1 var(--mono); letter-spacing: .05em }
+.doc .meta { display: grid; gap: 2px; min-width: 0 }
+.doc h3 { font-size: 16.5px }
+.doc p { font-size: 13.5px }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px;
+  padding: 7px 14px; font: 600 13px/1 var(--sans); cursor: pointer; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px }
+.btn:hover { border-color: var(--rose); color: var(--rose) }
+.btn.primary { background: var(--rose); border-color: var(--rose); color: #fff }
+.btn.primary:hover { filter: brightness(1.06); color: #fff }
+.btn:focus-visible, .site:focus-visible, nav.toc a:focus-visible { outline: 2.5px solid var(--rose); outline-offset: 2px }
+.btn[disabled] { opacity: .55; cursor: progress }
+.status { font-size: 12px; min-height: 1em }
+.status.err { color: var(--rose) }
+
+/* cad */
+.cads { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px }
+.cad { display: grid; grid-template-rows: auto 1fr; border-radius: 20px; overflow: hidden; background: var(--surface); border: 1px solid var(--line) }
+.cad.current { border-color: var(--rose); box-shadow: 0 0 0 1px var(--rose) }
+.cad figure { margin: 0; background: #f6f7fd; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden }
+.cad figure img { width: 100%; height: 100%; object-fit: contain }
+.cad .body { display: grid; gap: 10px; padding: 16px 18px 18px; align-content: start }
+.cad .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.cad .tag { font: 600 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mist) }
+.cad .tag.on { color: var(--rose) }
+.cad p { font-size: 13.5px }
+.cad ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px }
+.cad li { font: 500 11.5px/1 var(--mono); padding: 5px 8px; border-radius: 6px; background: var(--bg); color: var(--text) }
+.cad .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px }
+.pcb { display: flex; flex-wrap: wrap; gap: 6px }
+.pcb .btn { padding: 6px 10px; font-size: 12px }
+
+/* artifacts */
+.arts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px }
+.art { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-decoration: none }
+.art:hover { border-color: var(--rose) }
+.art strong { color: var(--ink); font-size: 14.5px; line-height: 1.35 }
+.art span { font-size: 12.5px; color: var(--mist) }
+
+/* timeline */
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 6px }
+.tl li { position: relative; padding: 0 0 22px 24px; display: grid; gap: 3px }
+.tl li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink) }
+.tl li.now::before { background: var(--rose); border-color: var(--rose) }
+.tl time { font: 600 12px/1.4 var(--mono); color: var(--rose) }
+.tl strong { color: var(--ink); font-size: 15px }
+.tl span { font-size: 13.5px }
+
+footer { font-size: 12.5px; color: var(--mist); border-top: 1px solid var(--line); padding-top: 18px }
+
+@media (max-width: 560px) {
+  .doc { grid-template-columns: 36px minmax(0, 1fr); }
+  .doc .actions { grid-column: 1 / -1; justify-content: flex-start }
+  .pdf-ic { width: 36px; height: 44px }
+}
+@media (prefers-reduced-motion: reduce) { .site { transition: none } }
+.archive { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 16px }
+.archive summary { cursor: pointer; font-weight: 600; color: var(--ink) }
+.archive ul { margin: 10px 0 2px; padding-left: 20px; display: grid; gap: 6px }
+.archive a { color: var(--rose) }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Aruna HPV Home · dokumentasi proyek · v1.4</span>
+    <h1>Aruna <em>Hub</em> v1.4</h1>
+    <p class="lede">Satu tempat untuk semua bahan Aruna: kedua situs, dokumen untuk investor, file 3D dan PCB tiap versi, artifact terkait, dan perjalanan proyeknya.</p>
+    <div class="facts">
+      <span class="chip"><span class="dot"></span>Versi: v1.4 Hemat (Bluetooth &amp; NFC)</span>
+      <span class="chip">Sampel swab vagina</span>
+      <span class="chip">Tes DNA HPV LAMP di rumah</span>
+      <span class="chip rose">Harga kit Rp385.000</span>
+    </div>
+    <nav class="toc" aria-label="Isi halaman">
+      <a href="#situs">Situs</a><a href="#dokumen">Dokumen</a><a href="#cad">File 3D &amp; CAD</a><a href="#artifact">Artifact lain</a><a href="#timeline">Timeline</a>
+    </nav>
+  </header>
+
+  <section id="situs">
+    <div class="sec-head"><span class="eyebrow">Situs</span><h2>Dua website Aruna</h2></div>
+    <div class="sites">
+      <a class="site" href="https://aruna-inside-v1-4.vercel.app/" target="_blank" rel="noopener">
+        <h3>Inside Aruna v1.4</h3>
+        <span class="url">aruna-inside-v1-4.vercel.app</span>
+        <p>Scrollytelling 3D v1.4: buka kit berisi swab, lalu alat dibongkar dan dirakit lagi sambil di-scroll. Versi Bluetooth/NFC, EN/ID.</p>
+        <span class="go">Buka situs →</span>
+      </a>
+      <a class="site" href="https://aruna-kit.vercel.app/" target="_blank" rel="noopener">
+        <h3>Aruna Kit</h3>
+        <span class="url">aruna-kit.vercel.app</span>
+        <p>Situs produk: beli kit, akun dan riwayat tes, serta verifikasi sertifikat hasil. Cara pakainya sudah mengikuti v1.5 (penampung urine).</p>
+        <span class="go">Buka situs →</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="dokumen">
+    <div class="sec-head"><span class="eyebrow">Dokumen</span><h2>PDF penting</h2>
+      <p class="quiet">Dokumen untuk v1.4 Hemat: alat v1.4 dengan sampel swab vagina dan board elektronik hemat dari v1.5. Buka PDF di tab baru atau unduh; "Versi web" membuka dokumen sumbernya di claude.ai (perlu akses).</p></div>
+    <div class="docs">
+      <div class="doc"><div class="pdf-ic">PDF</div><div class="meta"><h3>Dokumen Teknis untuk Investor (v1.4 Hemat)</h3><p class="quiet">Ringkasan eksekutif, cara kerja alat, komponen dengan board hemat, harga Rp244 ribu per alat, risiko, regulasi, paten Lucira, dan roadmap.</p><span class="status" aria-live="polite"></span></div>
+        <div class="actions"><a class="btn" href="pdf/dokumen-teknis-investor-v1.4-hemat.pdf" target="_blank" rel="noopener">Buka</a><button class="btn primary" type="button" data-file="pdf/dokumen-teknis-investor-v1.4-hemat.pdf" data-name="Aruna v1.4 Hemat Dokumen Teknis untuk Investor.pdf">Unduh</button><a class="btn" href="https://claude.ai/artifact/4JFVpyLd1WP2o1zM7CXG2F" target="_blank" rel="noopener">Versi web</a></div></div>
+      <div class="doc"><div class="pdf-ic">PDF</div><div class="meta"><h3>Estimasi Harga v1.4 Hemat: Prototipe 10 Unit &amp; Produksi 1000 Unit</h3><p class="quiet">Rp244 ribu (Bluetooth) dan Rp216 ribu (NFC) per alat pada 1000 unit, turun Rp77–95 ribu dari v1.4 asli. Rincian per komponen.</p><span class="status" aria-live="polite"></span></div>
+        <div class="actions"><a class="btn" href="pdf/estimasi-harga-v1.4-hemat.pdf" target="_blank" rel="noopener">Buka</a><button class="btn primary" type="button" data-file="pdf/estimasi-harga-v1.4-hemat.pdf" data-name="Aruna v1.4 Hemat Estimasi Harga Prototipe 10 Unit dan Produksi 1000 Unit.pdf">Unduh</button><a class="btn" href="https://claude.ai/artifact/SitvmZQtnywm6n5JHjJedL" target="_blank" rel="noopener">Versi web</a></div></div>
+      <div class="doc"><div class="pdf-ic">PDF</div><div class="meta"><h3>Rencana R&amp;D sampai Produksi Massal (v1.4 Hemat)</h3><p class="quiet">Enam fase selama ±30–33 bulan (Jan 2027 – Sep 2029). Jalur kritis: assay LAMP, lalu uji klinis dan izin edar Kemenkes.</p><span class="status" aria-live="polite"></span></div>
+        <div class="actions"><a class="btn" href="pdf/rencana-rnd-produksi-v1.4-hemat.pdf" target="_blank" rel="noopener">Buka</a><button class="btn primary" type="button" data-file="pdf/rencana-rnd-produksi-v1.4-hemat.pdf" data-name="Aruna v1.4 Hemat Rencana R&D sampai Produksi Massal.pdf">Unduh</button><a class="btn" href="https://claude.ai/artifact/67FomGnft4PbJoks5ewFUp" target="_blank" rel="noopener">Versi web</a></div></div>
+      <div class="doc"><div class="pdf-ic">PDF</div><div class="meta"><h3>LAMP vs LFIA Antigen</h3><p class="quiet">Kenapa Aruna tetap memakai deteksi DNA HPV (LAMP), bukan tes antigen LFIA: sensitivitas CIN3+ dan pedoman WHO/Kemenkes.</p><span class="status" aria-live="polite"></span></div>
+        <div class="actions"><a class="btn" href="pdf/lamp-vs-lfia.pdf" target="_blank" rel="noopener">Buka</a><button class="btn primary" type="button" data-file="pdf/lamp-vs-lfia.pdf" data-name="Aruna LAMP vs LFIA Antigen.pdf">Unduh</button><a class="btn" href="https://claude.ai/artifact/9kypMpwU5cKjQvzd4HPQ6v" target="_blank" rel="noopener">Versi web</a></div></div>
+    </div>
+    <details class="archive"><summary>Arsip v1.4 asli (board awal, Rp321 ribu per alat)</summary>
+      <ul>
+        <li><a href="pdf/dokumen-teknis-investor-v1.4.pdf" target="_blank" rel="noopener">Dokumen Teknis untuk Investor (v1.4)</a></li>
+        <li><a href="pdf/estimasi-harga-v1.4.pdf" target="_blank" rel="noopener">Estimasi Harga v1.4: Prototipe 10 Unit &amp; Produksi 1000 Unit</a></li>
+        <li><a href="pdf/rencana-rnd-produksi-v1.4.pdf" target="_blank" rel="noopener">Rencana R&amp;D sampai Produksi Massal (v1.4)</a></li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="cad">
+    <div class="sec-head"><span class="eyebrow">File 3D &amp; CAD</span><h2>Model per versi</h2>
+      <p class="quiet">Setiap paket .zip berisi file Blender (.blend), model .glb, STL per komponen, skrip Python pembuatnya, dan CHANGELOG. Paket v1.4 juga berisi proyek KiCad untuk PCB. Semua dibuat ulang dengan Blender 5.3. Skematik dan layout PCB bisa dibuka langsung sebagai PDF; kartu v1.4 juga memuat board hemat yang dipakai v1.4 Hemat.</p></div>
+    <div class="cads" id="cad-list"></div>
+  </section>
+
+  <section id="artifact">
+    <div class="sec-head"><span class="eyebrow">Artifact lain</span><h2>Deck, riset, dan spesifikasi</h2></div>
+    <div class="arts">
+      <a class="art" href="https://claude.ai/artifact/QpYH3KfnjDPpr3gpvz73Ca" target="_blank" rel="noopener"><strong>Pitch Deck Investor</strong><span>Deck · 9 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/JN7P2UxUoXhqf1VgLYGccE" target="_blank" rel="noopener"><strong>Deck Mentoring Bisnis OI IMERI 2026</strong><span>Deck · 8 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/SXjBkaGCnmrmwxmrfgtMTB" target="_blank" rel="noopener"><strong>Market Validation &amp; Commercial Evidence</strong><span>Laporan · 6 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/VZAFLdsj4j149KeTpo25Gc" target="_blank" rel="noopener"><strong>Inside Aruna (versi artifact)</strong><span>Scrollytelling · 6 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/4UBrYCQ3byc4dqgKAcEtwU" target="_blank" rel="noopener"><strong>Materi Wawancara Lapangan (GM2)</strong><span>Riset pengguna · 3 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/53b6sqoDupzFuQbHpf5Pwh" target="_blank" rel="noopener"><strong>Selected Design &amp; Development Plan</strong><span>Desain · 2 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/Jzii19zTEP9EDXJUW9RBVP" target="_blank" rel="noopener"><strong>Design Options by Component</strong><span>Desain · 2 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/MKbZqHVwjrUs72gckykw2S" target="_blank" rel="noopener"><strong>Lucira vs Aruna</strong><span>Pembanding · 2 Des</span></a>
+      <a class="art" href="https://claude.ai/artifact/6iuTeXbgSS5js9ECaXxFiK" target="_blank" rel="noopener"><strong>Spesifikasi v2 (stick)</strong><span>Spesifikasi · 3 Des</span></a>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="sec-head"><span class="eyebrow">Timeline</span><h2>Perjalanan proyek</h2></div>
+    <ol class="tl">
+      <li><time>2 Des 2026</time><strong>Riset desain</strong><span>Opsi desain per komponen, pembanding Lucira, dan desain terpilih.</span></li>
+      <li><time>3 Des 2026</time><strong>Konsep v1.0, v1.1 dan v2</strong><span>Model 3D pertama (kotak, kartrid 5 ruang), versi ringkas v1.1, dan eksplorasi v2 stick (kemudian ditunda).</span></li>
+      <li><time>4 Des 2026</time><strong>v1.2, v1.3 dan awal v1.4</strong><span>Baterai dipasang pengguna, kartrid ruang tersegel, mulai hasil bertanda tangan digital dan PCB.</span></li>
+      <li><time>6 Des 2026</time><strong>Inside Aruna</strong><span>Scrollytelling 3D untuk pitching, plus laporan validasi pasar.</span></li>
+      <li><time>7 Des 2026</time><strong>Situs Aruna Kit dimulai</strong><span>Halaman merek, waitlist, akun, pendaftaran kit lewat QR, sertifikat. Dokumen LAMP vs LFIA dan dokumen teknis investor.</span></li>
+      <li><time>8 Des 2026</time><strong>PCB v1.4 selesai dan kit retail</strong><span>Skematik dan layout PCB Bluetooth/NFC, model kotak kit, deck mentoring OI IMERI.</span></li>
+      <li><time>9 Des 2026</time><strong>Cara pakai lengkap dan deploy</strong><span>Ilustrasi 2D dari Blender, penjelajah isi kit, mode gelap, deploy ke Vercel dengan Prisma Postgres. Pitch deck investor.</span></li>
+      <li><time>10 Des 2026</time><strong>Data demo online</strong><span>Satu kit satu hasil di server, akun uji dengan sertifikat yang bisa diverifikasi, dan versi pertama Aruna Hub.</span></li>
+      <li class="now"><time>12 Des 2026</time><strong>v1.4 Hemat</strong><span>Alat v1.4 dengan sampel swab memakai board hemat dari v1.5: Rp244 ribu (Bluetooth) dan Rp216 ribu (NFC) per alat pada 1000 unit. Dokumen investor, estimasi harga dan rencana R&amp;D v1.4 Hemat, Inside Aruna v1.4 dan Aruna Hub v1.4 disiapkan untuk deploy terpisah.</span></li>
+    </ol>
+  </section>
+
+  <footer>Diperbarui 12 Desember 2026. File di halaman ini adalah salinan saat itu; file kerja aslinya ada di repo Aruna (<span class="mono">cad/</span>, <span class="mono">web/aruna-hub-v1.4/</span>) dan aruna-web.</footer>
+</div>
+
+<script>
+const CAD = [
+  { id: "v1.4_bluetooth", name: "v1.4 Bluetooth", date: "4–8 Des", on: true, mb: 14.3,
+    desc: "v1.3.3 ditambah hasil bertanda tangan digital; HP menerima hasil lewat Bluetooth LE lalu server menerbitkan sertifikat. v1.4 Hemat memakai board dari v1.5 (PDF board hemat di bawah).",
+    has: [".blend", ".glb", "STL", "KiCad", "skrip .py"],
+    pcb: [["Skematik utama", "pcb-ble-main-skematik.pdf"], ["Layout utama", "pcb-ble-main-layout.pdf"], ["Skematik tutup", "pcb-lid-skematik.pdf"], ["Layout tutup", "pcb-lid-layout.pdf"], ["Board hemat: skematik utama", "pcb-ble-main-skematik-v1.5.pdf"], ["Board hemat: layout utama", "pcb-ble-main-layout-v1.5.pdf"], ["Board hemat: skematik tutup", "pcb-lid-skematik-v1.5.pdf"], ["Board hemat: layout tutup", "pcb-lid-layout-v1.5.pdf"]]},
+  { id: "v1.4_nfc", name: "v1.4 NFC", date: "4–8 Des", on: true, mb: 13.9,
+    desc: "Sama dengan v1.4 Bluetooth, tetapi hasil dibaca HP lewat NFC (koil di tutup).",
+    has: [".blend", ".glb", "STL", "KiCad", "skrip .py"],
+    pcb: [["Skematik utama", "pcb-nfc-main-skematik.pdf"], ["Layout utama", "pcb-nfc-main-layout.pdf"], ["Skematik tutup", "pcb-lid-skematik.pdf"], ["Layout tutup", "pcb-lid-layout.pdf"], ["Board hemat: skematik utama", "pcb-nfc-main-skematik-v1.5.pdf"], ["Board hemat: layout utama", "pcb-nfc-main-layout-v1.5.pdf"], ["Board hemat: skematik tutup", "pcb-lid-skematik-v1.5.pdf"], ["Board hemat: layout tutup", "pcb-lid-layout-v1.5.pdf"]]},
+  { id: "v1.4_kit", name: "Kit retail v1.4", date: "8–9 Des", on: true, mb: 2.3,
+    desc: "Kotak, tutup, baki, vial, swab dalam kantong, kartu kit dan petunjuk, dibuat pas dengan model alat. Termasuk skrip render web.",
+    has: [".blend", "skrip .py"] },
+  { id: "v1.3", name: "v1.3 Ruang tersegel", date: "4 Des", mb: 10.1,
+    desc: "Kartrid dirombak supaya lima reaksi tetap terpisah dari pengisian sampai hasil (ventilasi yang menutup sendiri).",
+    has: [".blend", ".glb", "STL", "skrip .py"] },
+  { id: "v1.2", name: "v1.2 Baterai dipasang pengguna", date: "4 Des", mb: 9.5,
+    desc: "v1.1 dengan 2 baterai AA yang dipasang pengguna sebelum tes, mengikuti unit Lucira.",
+    has: [".blend", ".glb", "STL", "skrip .py"] },
+  { id: "v1.1", name: "v1.1 Ringkas", date: "3 Des", mb: 8.9,
+    desc: "Bentuk ulang v1: badan lebih ringkas, posisi baterai dan lampu hasil baru; pembacaan kolorimetri sama.",
+    has: [".blend", ".glb", "STL", "skrip .py"] },
+  { id: "v0", file: "aruna-cad-v0-konsep.zip", name: "v1.0 Konsep awal", date: "3 Des", mb: 11.5,
+    desc: "Model pertama: kotak dengan kartrid 5 ruang berisi gravitasi, pemanas, tutup optik dan vial. Termasuk perbandingan ukuran.",
+    has: [".blend", ".glb", "STL", "skrip .py"] },
+  { id: "v2", name: "v2 Stick & kapsul (ditunda)", date: "3 Des", mb: 12.9,
+    desc: "Desain ulang seukuran tes kehamilan, fluoresensi QUASR LAMP di 8 ruang. Dua bentuk: stick dan kapsul berengsel.",
+    has: [".blend", ".glb", "skrip .py"] },
+];
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+document.getElementById("cad-list").innerHTML = CAD.map((c) => {
+  const file = c.file || `aruna-cad-${c.id}.zip`;
+  const pcb = c.pcb ? `<div class="pcb">${c.pcb.map(([t, f]) => `<a class="btn" href="pdf/${f}" target="_blank" rel="noopener">${esc(t)} (PDF)</a>`).join("")}</div>` : "";
+  return `<article class="cad${c.on ? " current" : ""}">
+    <figure><img src="img/${c.img || c.id}.webp" alt="Render ${esc(c.name)}" loading="lazy" width="720" height="450"></figure>
+    <div class="body">
+      <div class="top"><h3>${esc(c.name)}</h3><span class="tag${c.on ? " on" : ""}">${c.on ? "Aktif · " : ""}${esc(c.date)}</span></div>
+      <p>${esc(c.desc)}</p>
+      <ul>${c.has.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+      ${pcb}
+      <div class="foot"><span class="mono quiet">${c.mb ? `${esc(file)} · ${c.mb.toFixed(1)} MB` : "Paket .zip belum dibuat"}</span>
+        ${c.url && /^https:\/\//.test(c.url) ? `<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener">Unduh .zip</a>` : `<span class="chip">Link unduhan menyusul</span>`}</div>
+      <span class="status" aria-live="polite"></span>
+    </div></article>`;
+}).join("");
+
+// Downloads go through the viewer's save prompt; plain download links are inert inside the artifact frame.
+let saver;
+const savesReady = (async () => { try { saver = await window.claude?.use?.("downloads"); } catch { saver = null; } return saver; })();
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-file]");
+  if (!b) return;
+  const status = b.closest(".doc, .cad")?.querySelector(".status");
+  const say = (t, err) => { if (status) { status.textContent = t; status.classList.toggle("err", !!err); } };
+  const d = await savesReady;
+  if (!d) {                                   // a normal website: a plain download link works
+    const a = document.createElement("a");
+    a.href = b.dataset.file; a.download = b.dataset.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    say("Mengunduh…");
+    return;
+  }
+  b.disabled = true;
+  say("Menyiapkan file…");
+  try {
+    const res = await fetch(b.dataset.file);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    await d.save({ filename: b.dataset.name, data: blob });
+    say("Tersimpan.");
+  } catch (err) {
+    const code = err && err.code;
+    say(code === "declined" ? "Unduhan dibatalkan." : code === "rate_limited" ? "Masih ada konfirmasi unduhan yang terbuka." : "File gagal diunduh. Coba lagi sebentar lagi.", code !== "declined");
+  } finally { b.disabled = false; }
+});
+</script>
+</body>
+</html>
